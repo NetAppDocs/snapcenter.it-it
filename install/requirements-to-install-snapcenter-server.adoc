@@ -13,6 +13,16 @@ summary: Prima di installare il server SnapCenter, è necessario assicurarsi che
 [role="lead"]
 Prima di installare il server SnapCenter su host Windows o Linux, è necessario verificare e verificare che tutti i requisiti siano soddisfatti per l'ambiente in uso.
 
+[NOTE]
+====
+Per le informazioni più aggiornate sui requisiti di SnapCenter e sulle configurazioni supportate, consulta quanto segue:
+
+* link:https://library.netapp.com/ecm/ecm_download_file/ECMLP3359467["SnapCenter Note di rilascio"^]
+* link:https://docs.netapp.com/us-en/snapcenter/release-notes/upgrade-path.html["Percorso di aggiornamento di SnapCenter"^]
+* link:../upgrade/learn-about-host-upgrades.html["Aggiornamento degli host alla versione più recente di SnapCenter"]
+
+
+====
 
 
 [[domain-and-workgroup-requirements-for-windows-host]]
@@ -52,7 +62,7 @@ Sono supportate solo le versioni in inglese, tedesco, giapponese e cinese sempli
 Per le informazioni più recenti sulle versioni supportate, vedere https://imt.netapp.com/imt/imt.jsp?components=180321;&solution=1257&isHWU&src=IMT["Tool di matrice di interoperabilità NetApp"^].
  a| 
 * Red Hat Enterprise Linux (RHEL) 8 e 9
-* SUSE Linux Enterprise Server (SLES) 15
+* SUSE Linux Enterprise Server (SLES) 15 SP7
 
 
 Per le informazioni più recenti sulle versioni supportate, vedere https://imt.netapp.com/imt/imt.jsp?components=180320;&solution=1257&isHWU&src=IMT["Tool di matrice di interoperabilità NetApp"^].
@@ -98,7 +108,7 @@ Spazio minimo su disco rigido per il repository SnapCenter
 8 GB
 
 
-NOTE: NOTA: Se il server SnapCenter si trova nello stesso disco in cui è installato il repository SnapCenter, si consiglia di utilizzare 15 GB.
+NOTE: Se il server SnapCenter si trova nella stessa unità in cui è installato il repository SnapCenter, si consiglia di disporre di 15 GB.
  a| 
 Non applicabile
 
@@ -107,8 +117,8 @@ Non applicabile
  a| 
 Pacchetti software richiesti
  a| 
-* ASP.NET Core Runtime 10.0.7 Hosting Bundle (o versioni successive)
-* PowerShell 7.6.1 (o versioni successive)
+* ASP.NET Core Runtime 10.0.10 Hosting Bundle (o versioni successive)
+* PowerShell 7.6.4 (o versioni successive)
 
 
 Consulta la link:https://library.netapp.com/ecm/ecm_download_file/ECMLP3359467["SnapCenter Software Note di rilascio"^] per le versioni più recenti e qualificate di ASP.NET Core e PowerShell per la tua versione specifica di SnapCenter.
@@ -116,7 +126,7 @@ Consulta la link:https://library.netapp.com/ecm/ecm_download_file/ECMLP3359467["
 Per informazioni specifiche sulla risoluzione dei problemi di .NET, vedere https://kb.netapp.com/Advice_and_Troubleshooting/Data_Protection_and_Security/SnapCenter/SnapCenter_upgrade_or_install_fails_with_%22This_KB_is_not_related_to_the_OS%22["L'aggiornamento o l'installazione di SnapCenter non riesce per i sistemi legacy che non dispongono di connettività Internet"^].
  a| 
 * .NET Framework 8.0.12 (e tutte le patch 8,0.x successive)
-* PowerShell 7.6.1 (o versioni successive)
+* PowerShell 7.6.4 (o versioni successive)
 * Nginx è un server web che può essere usato come proxy inverso
 * Perl
 * PAM-devel
@@ -172,198 +182,388 @@ Il software SnapCenter richiede porte diverse per la comunicazione tra component
 La tabella seguente elenca le diverse porte e i relativi valori predefiniti.
 
 |===
-| Port Name (Nome porta) | Numeri di porta | Protocollo | Direzione | Descrizione 
+| Nome | Numero | Protocollo | Direzione | Firewall | Personalizzabile | Scopo 
 
 
  a| 
-Porta web SnapCenter
+Web di SnapCenter
  a| 
 8146
  a| 
 HTTPS
  a| 
-Bidirezionale
+In entrata al server SnapCenter
  a| 
-Questa porta viene utilizzata per la comunicazione tra il client SnapCenter (l'utente SnapCenter) e il server SnapCenter e viene utilizzata anche per la comunicazione dagli host plug-in al server SnapCenter.
-
-È possibile personalizzare il numero di porta.
+Apri su SnapCenter Server
+ a| 
+Sì
+ a| 
+Callback host di browser, REST, PowerShell e plug-in
 
 
 
  a| 
-Porta di comunicazione SMCore SnapCenter
+SnapCenter comunicazione SMCore
  a| 
 8145
  a| 
 HTTPS
  a| 
-Bidirezionale
+SnapCenter Server all'host del plug-in
  a| 
-Questa porta viene utilizzata per la comunicazione tra il server SnapCenter e gli host in cui sono installati i plug-in SnapCenter.
-
-È possibile personalizzare il numero di porta.
+Apri le porte in entrata su ciascun host del plug-in
+ a| 
+Sì
+ a| 
+SnapCenter Server per SMCore (Windows) o SPL (Linux/AIX)
 
 
 
  a| 
-Porta del servizio di pianificazione
+Servizio di pianificazione
  a| 
 8154
  a| 
 HTTPS
  a| 
+Localhost sul SnapCenter Server
  a| 
-Questa porta viene utilizzata per orchestrare i flussi di lavoro dello scheduler SnapCenter per tutti i plug-in gestiti all'interno dell'host server SnapCenter in modo centralizzato.
-
-È possibile personalizzare il numero di porta.
+Nessuno per uso autonomo
+ a| 
+Sì
+ a| 
+WebApp all'API dello scheduler locale
 
 
 
  a| 
-Porto di RabbitMQ
+RabbitMQ
  a| 
 5672
  a| 
-TCP
+TCP (AMQP)
  a| 
+Localhost sul SnapCenter Server
  a| 
-Questa è la porta predefinita su cui RabbitMQ ascolta e viene utilizzata per la comunicazione tra il servizio Scheduler e SnapCenter sul modello di editore-abbonato.
+Associato a 127.0.0.1
+ a| 
+No
+ a| 
+Utilità di pianificazione e messaggistica di SnapCenter
 
 
 
  a| 
-Porta MySQL
+repository MySQL
  a| 
 3306
  a| 
-HTTPS
+TCP (TLS opzionale)
  a| 
+SnapCenter Server su MySQL
  a| 
-La porta viene utilizzata per comunicare con il database del repository SnapCenter. È possibile creare connessioni protette dal server SnapCenter al server MySQL. link:../install/concept_configure_secured_mysql_connections_with_snapcenter_server.html["Scopri di più"]
+Nessuno se MySQL è locale
+ a| 
+No (fisso a 3306)
+ a| 
+database del repository SnapCenter
 
 
 
  a| 
-Host plug-in Windows
+Installazione del plug-in di Windows
  a| 
-135, 445
+135, 445, 49152–65535
  a| 
 TCP
  a| 
+host del plug-in Windows di SnapCenter Server
  a| 
-Questa porta viene utilizzata per la comunicazione tra il server SnapCenter e l'host su cui viene installato il plug-in. Deve essere aperto anche un intervallo di porte dinamiche aggiuntivo specificato da Microsoft.
+In entrata sull'host del plug-in durante l'installazione push
+ a| 
+No
+ a| 
+RPC, SMB e gamma RPC dinamica per l'installazione remota
 
 
 
  a| 
-Host plug-in Linux o AIX
+Installazione del plug-in Linux o AIX
  a| 
 22
  a| 
-SSH
+SSH (TCP)
  a| 
-Unidirezionale
+SnapCenter Server all'host del plug-in
  a| 
-Questa porta viene utilizzata per la comunicazione tra il server SnapCenter e l'host, avviata dal server all'host client.
+Accesso SSH in entrata sull'host del plug-in
+ a| 
+Solo se la porta SSH è cambiata
+ a| 
+Esegui i comandi di installazione push e host
 
 
 
  a| 
-Pacchetto di plug-in SnapCenter per Windows, Linux o AIX
- a| 
-8145
- a| 
-HTTPS
- a| 
-Bidirezionale
- a| 
-Questa porta viene utilizzata per la comunicazione tra SMCore e gli host in cui è installato il pacchetto plug-in. Personalizzabile.
-
-È possibile personalizzare il numero di porta.
-
-
-
- a| 
-Plug-in SnapCenter per database Oracle
+plug-in Oracle
  a| 
 27216
  a| 
+TCP
  a| 
+Localhost sull'host del plug-in Oracle
  a| 
-La porta JDBC predefinita viene utilizzata dal plug-in per Oracle per la connessione al database Oracle.
+Nessuno
+ a| 
+Sì
+ a| 
+Registro degli oggetti remoti OCI-JDBC (non il listener Oracle sulla porta 1521)
 
 
 
  a| 
-Plug-in SnapCenter per database Exchange
+Plug-in di Exchange
  a| 
 909
  a| 
+NET.TCP
  a| 
+Localhost sull'host Exchange
  a| 
-NET predefinito. La porta TCP viene utilizzata dal plug-in di Windows per la connessione ai call-back VSS di Exchange.
+Nessuno
+ a| 
+Sì
+ a| 
+servizio SnapDrive per il provider VSS di NetApp
 
 
 
  a| 
-Plug-in supportati da NetApp per SnapCenter
+NetApp plug-in supportati (SCC)
  a| 
 9090
  a| 
 HTTPS
  a| 
+Localhost sull'host del plug-in
  a| 
-Questa è una porta interna utilizzata solo sull'host del plug-in; non è richiesta alcuna eccezione del firewall.
-
-La comunicazione tra SnapCenter Server e i plug-in avviene tramite la porta 8145.
-
-
-
+Nessuno
  a| 
-Porta di comunicazione SVM o cluster ONTAP
+No
  a| 
-* 443 (HTTPS)
-* 80 (HTTP)
-
- a| 
-* HTTPS
-* HTTP
-
- a| 
-Bidirezionale
- a| 
-La porta viene utilizzata da SAL (Storage Abstraction Layer) per la comunicazione tra l'host che esegue il server SnapCenter e SVM. La porta viene attualmente utilizzata anche dagli host plug-in SAL on SnapCenter per Windows per la comunicazione tra l'host plug-in SnapCenter e SVM.
+Processo da SPL a plug-in personalizzato locale
 
 
 
  a| 
-Plug-in SnapCenter per database SAP HANA
+ONTAP cluster o SVM
  a| 
-* 3instance_number13
-* 3instance_number15
-
+443 (HTTPS), 80 (HTTP)
  a| 
-* HTTPS
-* HTTP
-
+HTTPS / HTTP
  a| 
-Bidirezionale
+In uscita da SnapCenter Server e dagli host dei plug-in Windows verso la LIF di gestione ONTAP
  a| 
-Per un singolo tenant MDC (Multitenant Database Container), il numero di porta termina con 13; per i non MDC, il numero di porta termina con 15.
-
-È possibile personalizzare il numero di porta.
+outbound
+ a| 
+No
+ a| 
+Storage Abstraction Layer (SAL)
 
 
 
  a| 
-Plug-in SnapCenter per PostgreSQL
+Plug-in SAP HANA
+ a| 
+3NN13, 3NN15, 3NN41
+ a| 
+TCP (TLS opzionale)
+ a| 
+Host del plug-in per host HANA
+ a| 
+In entrata sull'host HANA dall'host del plug-in
+ a| 
+Sì, per istanza
+ a| 
+Accesso SQL (vedi la tabella SQL di SAP HANA)
+
+
+
+ a| 
+Plug-in PostgreSQL
  a| 
 5432
  a| 
+TCP (TLS opzionale)
  a| 
+Host del plug-in per PostgreSQL
  a| 
-Questa porta è la porta PostgreSQL predefinita utilizzata per la comunicazione dal plug-in per PostgreSQL al cluster PostgreSQL.
+In entrata sull'host del database
+ a| 
+Sì
+ a| 
+Connessione client PostgreSQL
 
-È possibile personalizzare il numero di porta.
+
+
+ a| 
+Active Directory
+ a| 
+389, 636
+ a| 
+TCP (LDAP, LDAPS)
+ a| 
+SnapCenter Server al domain controller
+ a| 
+-
+ a| 
+-
+ a| 
+Autenticazione del dominio
+
+
+
+ a| 
+Linux SnapCenter web interno
+ a| 
+8147
+ a| 
+HTTP
+ a| 
+Localhost sul server Linux SnapCenter
+ a| 
+-
+ a| 
+-
+ a| 
+Porta interna di WebApp (8146 rimane esterna)
+
+
+
+ a| 
+Linux SPL quando è presente anche SMCore
+ a| 
+9091
+ a| 
+HTTPS
+ a| 
+SnapCenter Server per quell'host Linux
+ a| 
+-
+ a| 
+-
+ a| 
+Comunicazione SPL quando è presente SMCore
 
 |===
+
+
+[[sap-hana-sql-ports-client-connections-instance-nn]]
+=== Porte SAP HANA SQL (connessioni client, istanza NN)
+
+|===
+| Database | Pattern della porta | Istanza 00 | Istanza 01 
+
+
+ a| 
+SYSTEMDB (multitenant)
+ a| 
+3NN13
+ a| 
+30013
+ a| 
+30113
+
+
+
+ a| 
+Primo tenant, o database a container singolo
+ a| 
+3NN15
+ a| 
+30015
+ a| 
+30115
+
+
+
+ a| 
+Secondo tenant
+ a| 
+3NN41
+ a| 
+30041
+ a| 
+30141
+
+
+
+ a| 
+Ogni tenant aggiuntivo
+ a| 
+Porta precedente + 3
+ a| 
+30044, 30047, …
+ a| 
+30144, 30147, …
+
+|===
+
+
+[[sap-hana-system-replication-hsr-ports-instance-nn]]
+=== Porte di replica del sistema SAP HANA (HSR), istanza NN
+
+|===
+| Porta | Protocollo | Direzione | Scopo 
+
+
+ a| 
+4NN00–4NN99
+ a| 
+TCP
+ a| 
+host primario ↔ host secondario
+ a| 
+Intero intervallo riservato per HSR. Deve essere libero su entrambi i siti.
+
+
+
+ a| 
+4NN01
+ a| 
+TCP
+ a| 
+Primaria → secondaria
+ a| 
+Log e trasmissione dei dati (multitenant)
+
+
+
+ a| 
+4NN02
+ a| 
+TCP
+ a| 
+Primaria ↔ secondaria
+ a| 
+Metadati non crittografati. Utilizzati da `hdbnsutil -sr_register`.
+
+
+
+ a| 
+4NN06
+ a| 
+TCP
+ a| 
+Primaria ↔ secondaria
+ a| 
+Metadati crittografati
+
+|===
+[NOTE]
+====
+* L'offset predefinito della porta di replica per i sistemi multitenant è 10000.
+* Un sistema convertito da un singolo container mantiene l'offset 100, quindi l'istanza NN+1 deve essere libera su entrambi i siti.
+
+
+====

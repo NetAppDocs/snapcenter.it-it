@@ -1,0 +1,99 @@
+---
+permalink: upgrade/learn-about-host-upgrades.html 
+sidebar: sidebar 
+keywords: upgrade, supported upgrade paths 
+summary: 'Le note di aggiornamento descrivono i nuovi requisiti e le modifiche al supporto tra la versione precedente del prodotto e questa, incluse le funzionalità deprecate. Esamina attentamente queste informazioni prima di eseguire l"aggiornamento alla nuova versione.' 
+---
+= Aggiorna gli host alla versione più recente di SnapCenter
+:allow-uri-read: 
+:icons: font
+:imagesdir: ./media/
+
+
+[role="lead"]
+SnapCenter 6.2.3 richiede una versione più recente di Java, .NET e PowerShell sul SnapCenter Server e su ogni host i cui plug-in verranno aggiornati. Installa prima queste versioni e lascia quelle esistenti. Rimuovi le versioni precedenti di Java o .NET solo dopo che il SnapCenter Server e tutti i plug-in su quell'host sono stati aggiornati correttamente.
+
+Mantenere le versioni precedenti di Java e .NET installate accanto alle nuove versioni non influisce su SnapCenter, a condizione che  `JAVA_HOME` punti a Java 17.
+
+.Prima di iniziare
+* Prima di modificare i prerequisiti, consulta link:../release-notes/upgrade-path.html["SnapCenter note di aggiornamento"] e conferma il percorso di upgrade supportato. Se utilizzi SnapCenter 6.0 o versioni precedenti, esegui prima l'upgrade a 6.1P3 prima di seguire questa procedura.
+* Leggi le note di rilascio di SnapCenter 6.2.3 e conferma le versioni esatte di Java, .NET e PowerShell richieste per il tuo Server e gli host dei plug-in.
+* Prendi nota di ogni host che verrà aggiornato, incluso il SnapCenter Server e ogni host plug-in Windows o Linux.
+* Pianifica una finestra di manutenzione. Sospendi o completa le operazioni di backup, ripristino, clonazione e verifica in corso prima di modificare i prerequisiti o avviare l'aggiornamento.
+* Esegui il backup del SnapCenter repository e verifica di poterlo ripristinare. Annota la versione corrente del server SnapCenter e la versione del plug-in su ciascun host.
+* Verifica che l'account utilizzato per l'aggiornamento possa impostare le variabili d'ambiente di sistema e installare software su ciascun host.
+
+
+
+
+[[install-the-required-runtimes]]
+== Installa i runtime necessari
+
+Installa le nuove versioni sul SnapCenter Server e su ciascun host del plug-in prima di aggiornare qualsiasi plug-in. Lascia le versioni di Java e .NET attualmente installate.
+
+. Installa la build Java 17 richiesta da SnapCenter 6.2.3.
+. Installa il pacchetto di hosting .NET o ASP.NET Core necessario per l'host in uso.
+. Installa la release 7 di PowerShell richiesta per l'host applicabile. PowerShell 7 viene installato side by side con Windows PowerShell 5.1.
+. Completa l'installazione e consenti eventuali riavvii richiesti. Se è necessario un riavvio, riavvia l'host prima di continuare.
+
+
+
+
+[[point-javahome-to-java-17]]
+== Imposta JAVA_HOME su Java 17
+
+L'installazione di Java 17 non configura automaticamente SnapCenter per utilizzarlo. Se hai ancora installata una versione precedente di Java, devi impostare esplicitamente  `JAVA_HOME` come variabile d'ambiente di sistema in modo che SnapCenter utilizzi Java 17.
+
+. Impostala `JAVA_HOME` come variabile d'ambiente di sistema, in modo che i servizi SnapCenter possano vederla. Una variabile accessibile solo all'utente non è sufficiente.
+. Imposta il valore sulla directory di installazione di Java 17. Usa la home directory, non la `bin` cartella.
+. . Sui plug-in host Linux, imposta a livello di sistema lo stesso `JAVA_HOME` sulla home directory di Java 17. Se `SKIP_JAVAHOME_UPDATE=TRUE` è configurato in `/var/opt/snapcenter/spl/etc/spl.properties`, aggiorna anche il valore di quel file per `JAVA_HOME` alla directory di Java 17. Dopo aver riavviato SPL, verifica che il percorso Java configurato punti a Java 17 prima di rimuovere il runtime precedente.
+. Assicurati che il sistema `PATH` includa `%JAVA_HOME%\bin` (Windows) o `$JAVA_HOME/bin` (Linux).
+. Apri un nuovo prompt dei comandi oppure accedi nuovamente, in modo che le variabili aggiornate vengano caricate. Nella nuova sessione, conferma quanto segue:
++
+.. `java -version` mostra Java 17
+.. `echo %JAVA_HOME%` (Windows) o `echo $JAVA_HOME` (Linux) mostra la directory Java 17
+
+
+. Conferma il pacchetto di hosting .NET e le versioni di PowerShell con i comandi appropriati per tali programmi di installazione (ad esempio,  `dotnet --list-runtimes` e  `pwsh --version`).
+. Riavvia i servizi di SnapCenter o l'host dopo aver modificato `JAVA_HOME`, in modo che i servizi utilizzino il nuovo valore. Fallo prima di avviare l'upgrade del plug-in.
+
+
+
+
+[[upgrade-snapcenter-followed-by-the-plug-ins]]
+== Aggiorna SnapCenter seguito dai plug-in
+
+. Aggiorna SnapCenter Server alla versione 6.2.3 e verifica che il Server sia attivo e che l'interfaccia web sia disponibile.
+. Dal server SnapCenter, aggiorna i plug-in su ciascun host. Attendi finché ogni processo di upgrade dei plug-in non viene completato correttamente nel monitor dei processi.
+. Verifica che ogni host mostri la versione 6.2.3 del plug-in e che la connessione host sia attiva.
+. Prima di rimuovere qualsiasi runtime obsoleto, esegui una semplice operazione su una risorsa rappresentativa (ad esempio, una discovery o un piccolo backup).
+
+
+
+
+[[remove-older-java-and-net-versions-only-after-the-upgrade-completes]]
+== Rimuovi le versioni precedenti di Java e .NET solo dopo il completamento dell'aggiornamento
+
+. Disinstalla una versione precedente di Java o .NET solo dopo che entrambe le seguenti condizioni sono soddisfatte per quell'host:
++
+.. Il Server SnapCenter è alla versione 6.2.3.
+.. Tutti i plug-in di SnapCenter su quell'host sono stati aggiornati e il processo di upgrade è andato a buon fine.
++
+La rimozione di Java o .NET prima dell'upgrade dei plug-in può causare il fallimento dell'upgrade dei plug-in o rendere inutilizzabile l'installazione del plug-in.
+
+
+
+. Dopo un aggiornamento riuscito, puoi:
++
+.. Lascia installate le versioni precedenti di Java e .NET. Le installazioni affiancate non influiscono su SnapCenter mentre `JAVA_HOME` punta a Java 17.
+.. Disinstalla le versioni precedenti di Java e .NET se nessun'altra applicazione sull'host ne richiede l'utilizzo.
+
+
+. Se disinstalli la versione precedente di Java:
++
+.. Conferma `JAVA_HOME` e `PATH` puntano a Java 17.
+.. Apri una nuova sessione e verifica che  `java -version`mostri Java 17.
+.. Riavvia i servizi SnapCenter o l'host e verifica che l'host e i plug-in siano ancora attivi.
+
+
+

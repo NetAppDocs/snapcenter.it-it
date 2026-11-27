@@ -10,5 +10,9 @@ entries:
   url: "/upgrade/task_upgrade_snapcenter.html"
 - title: Aggiornare il server SnapCenter sull'host Linux
   url: "/upgrade/upgrade_snapcenter_server_linux.html"
+- title: Aggiorna gli host alla versione più recente di SnapCenter
+  url: "/upgrade/learn-about-host-upgrades.html"
+- title: Aggiorna i plug-in e gli host di SnapCenter
+  url: "/upgrade/upgrade-hosts-plugins.html"
 - title: Aggiorna i pacchetti plug-in
   url: "/upgrade/task_upgrade_your_plug_in_packages.html"

@@ -14,12 +14,14 @@ summary: È possibile utilizzare SnapCenter per ripristinare e ripristinare i da
 È possibile utilizzare SnapCenter per ripristinare e ripristinare i dati da uno o più backup.
 
 .Prima di iniziare
+* Nessuna applicazione deve essere connessa al database. SnapCenter verifica la presenza di connessioni e interrompe l'operazione di ripristino se ne esistono.
 * È necessario aver eseguito il backup delle risorse o dei gruppi di risorse.
 * È necessario annullare qualsiasi operazione di backup attualmente in corso per la risorsa o il gruppo di risorse che si desidera ripristinare.
+* Nessuna applicazione deve essere connessa al database. SnapCenter verifica la presenza di connessioni e interrompe il ripristino se ne esistono.
 * Per i comandi di pre-restore, post-restore, mount e unmount, controllare se i comandi esistono nell'elenco dei comandi disponibile sull'host del plug-in dai seguenti percorsi:
 +
-** Posizione predefinita sull'host Windows: _C:\programmi\NetApp\SnapCenter\SnapCenter Plug-in Creator\etc\allowed_Commands.config_
-** Posizione predefinita sull'host Linux: _/opt/NetApp/SnapCenter/scc/etc/allowed_Commands.config_
+** Posizione predefinita sull'host Windows: `C:\Program Files\NetApp\SnapCenter\Snapcenter Plug-in Creator\etc\allowed_commands.config`
+** Posizione predefinita sull'host Linux: `/opt/NetApp/snapcenter/scc/etc/allowed_commands.config`
 
 
 
@@ -28,13 +30,35 @@ summary: È possibile utilizzare SnapCenter per ripristinare e ripristinare i da
 NOTE: Se i comandi non sono presenti nell'elenco dei comandi, l'operazione avrà esito negativo.
 
 .A proposito di questa attività
-* Per le risorse rilevate automaticamente, il ripristino è supportato con SFSR.
-* Il ripristino automatico non è supportato.
-* Per ONTAP 9.12.1 e versioni precedenti, i cloni creati dagli snapshot del vault di SnapLock come parte del ripristino ereditano il tempo di scadenza del vault di SnapLock. L'amministratore dello storage dovrebbe ripulire manualmente i cloni dopo il tempo di scadenza del SnapLock.
+* Quando selezioni "Risorsa completa", SnapCenter ripristina il database utilizzando Single File SnapRestore (SFSR). Non ripristina il volume e il ripristino del volume non è disponibile per le risorse Db2 rilevate automaticamente. La tabella descrive cosa viene ripristinato per ciascun tipo di storage.
+* I file di dati sono i file presenti nei percorsi di archiviazione del database, nei contenitori dei tablespace, nella directory locale del database e nel percorso del database. Sono esclusi il percorso del log attivo, la home directory dell'istanza e i percorsi del log di archivio.
+* SnapCenter non esegue il comando Db2 `ROLLFORWARD` dopo un ripristino e il recupero automatico non è supportato. Per i database con archive logging, esegui `ROLLFORWARD` manualmente dopo il completamento del ripristino.
+* Quando ripristini da un backup secondario (con mirroring o vaulted), SnapCenter utilizza un ripristino SnapMirror degli stessi file (NAS) o LUN (SAN).
 
+
+La tabella seguente descrive come SnapCenter esegue un ripristino completo di una risorsa rilevata automaticamente, in base al tipo di archiviazione.
+
+|===
+| Storage | Ripristino completo delle risorse 
+
+
+ a| 
+NAS
+ a| 
+SFSR solo dei file di dati Db2 registrati. Il ripristino del volume non viene utilizzato. I log online (attivi) e i log archiviati di Db2 non vengono ripristinati, quindi le transazioni scritte dopo il backup rimangono disponibili per il roll forward.
+
+
+
+ a| 
+SAN
+ a| 
+SFSR di LUN intere: ogni LUN sottostante a un file system che contiene file di dati. Viene ripristinato anche tutto il resto presente su quelle LUN, inclusi i file di log che condividono una LUN con i dati. Un file system che contiene solo file di log o di archivio non viene ripristinato.
+
+|===
+Per ONTAP 9.12.1 e versioni precedenti, i cloni creati dagli snapshot di SnapLock Vault come parte di un ripristino ereditano il tempo di scadenza di SnapLock Vault. Dopo la scadenza del tempo di SnapLock, l'amministratore dello storage deve eliminare manualmente i cloni.
 
 .Fasi
-. Nel riquadro di spostamento di sinistra, fare clic su *risorse*, quindi selezionare il plug-in appropriato dall'elenco.
+. Nel riquadro di spostamento di sinistra, selezionare *risorse*, quindi selezionare il plug-in appropriato dall'elenco.
 . Nella pagina risorse, filtrare le risorse dall'elenco a discesa *Visualizza* in base al tipo di risorsa.
 +
 Le risorse vengono visualizzate insieme al tipo, all'host, ai gruppi di risorse e ai criteri associati e allo stato.
@@ -44,7 +68,7 @@ Le risorse vengono visualizzate insieme al tipo, all'host, ai gruppi di risorse 
 NOTE: Anche se un backup potrebbe essere per un gruppo di risorse, quando si esegue il ripristino, è necessario selezionare le singole risorse da ripristinare.
 
 +
-Se la risorsa non è protetta, nella colonna Stato generale viene visualizzato "`NOT Protected`". Ciò può significare che la risorsa non è protetta o che il backup della risorsa è stato eseguito da un altro utente.
+Se la risorsa non è protetta,  `Not protected` viene visualizzato nella colonna Stato generale. Ciò può significare che la risorsa non è protetta oppure che è stato eseguito il backup della risorsa da un altro utente.
 
 . Selezionare la risorsa o un gruppo di risorse, quindi selezionare una risorsa in tale gruppo.
 +
@@ -55,22 +79,18 @@ Viene visualizzata la pagina della topologia delle risorse.
 +
 image::../media/restoring_resource.gif[ripristino delle risorse]
 
-. Nella pagina Ripristina ambito, selezionare *completa risorsa* per ripristinare i volumi di dati configurati del database IBM DB2.
-. Nella pagina Pre Ops (operazioni preliminari), immettere i comandi di pre-ripristino e disinstallazione da eseguire prima di eseguire un processo di ripristino.
-+
-I comandi di disinstallazione non sono necessari per le risorse rilevate automaticamente.
-
-. Nella pagina Post Ops (operazioni post), immettere i comandi di montaggio e post ripristino da eseguire dopo l'esecuzione di un processo di ripristino.
-+
-I comandi di mount non sono necessari per le risorse rilevate automaticamente.
-
+. Nella pagina Ambito di ripristino, seleziona *Risorsa completa* per ripristinare i file di dati registrati (NAS) o le LUN (SAN) del database Db2.
+. Nella pagina Pre ops, immetti i comandi di pre-ripristino da eseguire prima del processo di ripristino. Per le risorse rilevate automaticamente, il campo del comando di smontaggio non compare. Questo passaggio è facoltativo.
+. Nella pagina Post ops, inserisci i comandi post-ripristino da eseguire dopo il processo di ripristino. Il campo del comando mount non viene visualizzato per le risorse rilevate automaticamente. Questo passaggio è facoltativo.
 . Nella pagina notifica, dall'elenco a discesa *Email preference* (Preferenze email), selezionare gli scenari in cui si desidera inviare i messaggi e-mail.
 +
 È inoltre necessario specificare gli indirizzi e-mail del mittente e del destinatario e l'oggetto dell'e-mail. SMTP deve essere configurato anche nella pagina *Impostazioni* > *Impostazioni globali*.
 
-. Esaminare il riepilogo, quindi fare clic su *fine*.
-. Monitorare l'avanzamento dell'operazione facendo clic su *Monitor* > *Jobs*.
+. Esaminare il riepilogo, quindi selezionare *fine*.
+. Monitorare l'avanzamento dell'operazione selezionando *Monitor* > *Jobs*.
 
 
 .Al termine
-Il ripristino è possibile solo se lo stato di inoltro è nello stato "DB Pending" (DB in sospeso). Questo stato è applicabile ai database DB2 con registrazione archivio attivata.
+* *Archive logging* SnapCenter inizializza il database come `MIRROR` e rimane nello stato `DB pending`. SnapCenter controlla lo stato di rollforward dopo l'inizializzazione. Se lo stato non è né `DB pending` né `not pending`, il processo di ripristino non riesce. Esegui `ROLLFORWARD DATABASE <name> TO END OF LOGS AND STOP` o fino a un punto nel tempo, manualmente. Su NAS, i log non vengono sovrascritti, quindi puoi eseguire il rollforward fino alla fine dei log.
+* *La registrazione circolare* SnapCenter inizializza il database come `SNAPSHOT` e non è necessario alcun roll forward.
+

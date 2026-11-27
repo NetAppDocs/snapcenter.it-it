@@ -31,7 +31,7 @@ Esempi di file di configurazione di SnapCenter: SnapDriveService.exe.config, SMC
 * Se hai installato più versioni del plug-in personalizzato in SnapCenter 5.0, prima di eseguire l'aggiornamento alla versione 6.0 o successiva, dovresti eseguire i cmdlet di PowerShell per rimuovere tutte le versioni precedenti del plug-in personalizzato (tranne quella più recente) dal repository SnapCenter (database NSM).
 +
 ** Correre `Open-SmConnection` e accedi utilizzando le credenziali del ruolo SnapCenterAdmin
-** Correre `Remove-SmPluginPackage -PluginName M<plug-in name> -PluginVersion <version number>`
+** Esegui `Remove-SmPluginPackage -PluginName <plug-in name> -PluginVersion <version number>`
 +
 Per ulteriori informazioni, consulta  https://kb.netapp.com/data-mgmt/SnapCenter/SC_KBs/SnapCenter_6.0_upgrade_fails_in_nsm_repository_upgrade_SQL_script_8["L'aggiornamento a SnapCenter 6.0 o versione successiva non riesce"] .
 

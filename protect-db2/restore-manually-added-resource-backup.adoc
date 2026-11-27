@@ -18,8 +18,8 @@ summary: È possibile utilizzare SnapCenter per ripristinare e ripristinare i da
 * È necessario annullare qualsiasi operazione di backup attualmente in corso per la risorsa o il gruppo di risorse che si desidera ripristinare.
 * Per i comandi di pre-restore, post-restore, mount e unmount, controllare se i comandi esistono nell'elenco dei comandi disponibile sull'host del plug-in dai seguenti percorsi:
 +
-** Posizione predefinita sull'host Windows: _C:\programmi\NetApp\SnapCenter\SnapCenter Plug-in Creator\etc\allowed_Commands.config_
-** Posizione predefinita sull'host Linux: _/opt/NetApp/SnapCenter/scc/etc/allowed_Commands.config_
+** Posizione predefinita sull'host Windows: `C:\Program Files\NetApp\SnapCenter\Snapcenter Plug-in Creator\etc\allowed_commands.config`
+** Posizione predefinita sull'host Linux: `/opt/NetApp/snapcenter/scc/etc/allowed_commands.config`
 
 
 
@@ -28,9 +28,30 @@ summary: È possibile utilizzare SnapCenter per ripristinare e ripristinare i da
 NOTE: Se i comandi non sono presenti nell'elenco dei comandi, l'operazione avrà esito negativo.
 
 .A proposito di questa attività
-* Per ONTAP 9.12.1 e versioni precedenti, i cloni creati dagli Snapshot del vault di SnapLock come parte del ripristino ereditano il tempo di scadenza del vault di SnapLock. L'amministratore dello storage dovrebbe ripulire manualmente i cloni dopo il tempo di scadenza del SnapLock.
+* Per le risorse aggiunte manualmente, SnapCenter non esegue alcun comando Db2 durante il ripristino. Non verifica le connessioni al database né esegue `ROLLFORWARD`.
+* Il ripristino del volume viene utilizzato solo per i ripristini da backup primari. Sugli host Linux e AIX, quando ripristini risorse SAN da un backup secondario (mirrorato o archiviato), SnapCenter utilizza un ripristino SnapMirror delle LUN.
+* Per ONTAP 9.12.1 e versioni precedenti, i cloni creati dagli snapshot di SnapLock Vault come parte di un ripristino ereditano il tempo di scadenza di SnapLock Vault. Dopo la scadenza del tempo di SnapLock, l'amministratore dello storage deve eliminare manualmente i cloni.
 
 
+La tabella seguente descrive come SnapCenter esegue un ripristino completo di una risorsa aggiunta manualmente da un backup primario, in base al tipo di storage.
+
+|===
+| Storage | Ripristino completo delle risorse 
+
+
+ a| 
+NAS
+ a| 
+Ripristino del volume (volume SnapRestore), perché SnapCenter non conosce i file sul volume.
+
+
+
+ a| 
+SAN
+ a| 
+Ripristino SFSR di intere LUN. Anche tutto il resto presente su quelle LUN viene ripristinato.
+
+|===
 [role="tabbed-block"]
 ====
 .SnapCenter UI
@@ -57,16 +78,13 @@ Viene visualizzata la pagina della topologia delle risorse.
 +
 image::../media/restoring_resource.gif[ripristino delle risorse]
 
-. Nella pagina Ripristina ambito, selezionare *completa risorsa*.
+. Nella pagina Ambito di ripristino, seleziona *Risorsa completa* per ripristinare tutti i volumi di dati (NAS) o le LUN (SAN) configurati del database Db2.
 +
-.. Se si seleziona *complete Resource*, vengono ripristinati tutti i volumi di dati configurati del database IBM DB2.
-+
-Se la risorsa contiene volumi o qtree, gli Snapshot acquisiti dopo la Snapshot selezionata per il ripristino su tali volumi o qtree vengono eliminati e non possono essere recuperati. Inoltre, se un'altra risorsa è ospitata sugli stessi volumi o qtree, anche tale risorsa viene eliminata.
+Se la risorsa contiene volumi o qtree, gli snapshot creati dopo quello selezionato per il ripristino su tali volumi o qtree vengono eliminati e non possono essere recuperati. Inoltre, se un'altra risorsa è ospitata sugli stessi volumi o qtree, anche tale risorsa viene eliminata.
 
+. Seleziona i volumi, i qtree o i LUN che desideri ripristinare.
 +
 È possibile selezionare più LUN.
-
-
 
 +
 
@@ -81,9 +99,6 @@ NOTE: Se si seleziona *tutto*, vengono ripristinati tutti i file presenti nei vo
 . Esaminare il riepilogo, quindi fare clic su *fine*.
 . Monitorare l'avanzamento dell'operazione facendo clic su *Monitor* > *Jobs*.
 
-
-.Al termine
-Il ripristino è possibile solo se lo stato di inoltro è nello stato "DB Pending" (DB in sospeso). Questo stato è applicabile ai database DB2 con registrazione archivio attivata.
 
 --
 .Cmdlet PowerShell
@@ -178,3 +193,5 @@ Le informazioni relative ai parametri che possono essere utilizzati con il cmdle
 
 --
 ====
+.Al termine
+SnapCenter non inizializza il database né esegue un roll forward per le risorse aggiunte manualmente.
