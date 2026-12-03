@@ -7,7 +7,7 @@ summary: 'Le note di aggiornamento descrivono i nuovi requisiti e le modifiche a
 = Aggiorna gli host alla versione più recente di SnapCenter
 :allow-uri-read: 
 :icons: font
-:imagesdir: ./media/
+:imagesdir: ../media/
 
 
 [role="lead"]

@@ -1804,25 +1804,14 @@
   <block id="2a469b63ef1458d6f0c779e8b21fb6d6" category="list-text">Selezionare il database AG secondario dall'elenco.</block>
   <block id="a952ded3652ff67c9b0646a79093d02d" category="list-text">Fare clic su *reseed*.</block>
   <block id="dad5746df11efbf1248f8053bbe1226d" category="doc">Monitorare le operazioni di backup delle risorse SQL nella pagina processi SnapCenter</block>
-  <block id="2fd9111fd14738ba180065d2a1781ed9" category="summary">Prima di ripristinare un database SQL Server da un plug-in SnapCenter per il backup di Microsoft SQL Server, è necessario assicurarsi che siano soddisfatti diversi requisiti.</block>
   <block id="818095849ac39056a1077a0f3a155684" category="doc">Requisiti per il ripristino di un database</block>
   <block id="20b078430559b42b4240a3017f788a65" category="list-text">L'istanza di SQL Server di destinazione deve essere in linea e in esecuzione prima di poter ripristinare un database.</block>
   <block id="b094182973618384d34ac408ccdbc260" category="paragraph">Ciò vale sia per le operazioni di ripristino del database utente che per le operazioni di ripristino del database di sistema.</block>
   <block id="5afa882e6a333b1496afa5fc5891607c" category="list-text">Le operazioni di SnapCenter pianificate per l'esecuzione sui dati di SQL Server che si stanno ripristinando devono essere disattivate, inclusi i processi pianificati su server di gestione remota o di verifica remota.</block>
   <block id="b4f1a9d0380d9a08988b6963b049898a" category="list-text">Se i database di sistema non funzionano, è necessario prima ricostruire i database di sistema utilizzando un'utilità SQL Server.</block>
   <block id="4ce23d0c0ae4ca620e8cbe0ec1fb9ae9" category="list-text">Se si sta installando il plug-in, assicurarsi di concedere le autorizzazioni per altri ruoli per ripristinare i backup del gruppo di disponibilità (AG).</block>
-  <block id="9de6eb051d7d5901e06a3ea818c92b79" category="paragraph">Il ripristino di AG non riesce quando viene soddisfatta una delle seguenti condizioni:</block>
-  <block id="2a119758ae086d8d32eaa4646e0ef9da" category="list-text">Se il plug-in viene installato dall'utente RBAC e un amministratore tenta di ripristinare un backup AG</block>
-  <block id="7a86c31942118e0dffd4bc26f32d17d3" category="list-text">Se il plug-in viene installato da un amministratore e un utente RBAC tenta di ripristinare un backup AG</block>
   <block id="b9bcad05f774685d204d175d4a71a9a0" category="list-text">Se si ripristinano i backup personalizzati della directory di log su un host alternativo, il server SnapCenter e l'host del plug-in devono avere la stessa versione di SnapCenter installata.</block>
-  <block id="f2ed827e29c57bcbd9e8bc612f8307f2" category="list-text">È necessario aver installato la correzione rapida Microsoft KB2887595. Il sito del supporto Microsoft contiene ulteriori informazioni su KB2887595.</block>
-  <block id="834a032ae363b3b656aaeecb6f1b7c3e" category="inline-link">Articolo di supporto Microsoft 2887595: Rollup degli aggiornamenti di Windows RT 8.1, Windows 8.1 e Windows Server 2012 R2: Novembre 2013</block>
-  <block id="145ee2da76e280f3ab74f8e48a4f6229" category="paragraph"><block ref="145ee2da76e280f3ab74f8e48a4f6229" category="inline-link-rx"></block></block>
-  <block id="3a398ade5cc2db068632e3780c5f9812" category="list-text">È necessario aver eseguito il backup dei gruppi di risorse o del database.</block>
   <block id="9ab48724fd891b73fc67de8664319345" category="list-text">Tutti i processi di backup e clonazione devono essere interrotti prima di ripristinare il database.</block>
-  <block id="10344402be0db5fed4bdb763360d91a4" category="list-text">L'operazione di ripristino potrebbe andare in timeout se le dimensioni del database sono in terabyte (TB).</block>
-  <block id="b4681b9eaef5652378ef9426e99a8f63" category="paragraph">È necessario aumentare il valore del parametro RESTTimeout del server SnapCenter a 20000000 ms eseguendo il seguente comando: Set-SmConfigSettings -Agent -configSettings @{"RESTTimeout" = "20000000"}. In base alle dimensioni del database, è possibile modificare il valore di timeout e impostare un valore massimo di 86400000 ms.</block>
-  <block id="67758aec18021f6235b6a5ed9330f493" category="paragraph">Se si desidera eseguire il ripristino mentre i database sono online, l'opzione di ripristino online deve essere attivata nella pagina Restore.</block>
   <block id="45d66806e5bd1bbdee583fa4e0d0ef79" category="summary">Prima di iniziare a utilizzare il plug-in per SQL Server, l'amministratore di SnapCenter deve installare e configurare il server SnapCenter ed eseguire le attività dei prerequisiti.</block>
   <block id="50a33a56dee8ec0266f9fbc0fc243da2" category="doc">Prerequisiti per l'utilizzo del plug-in SnapCenter per Microsoft SQL Server</block>
   <block id="6d7798cec137958c8ec64d5333d31800" category="list-text">Accedere a SnapCenter.</block>
@@ -10021,7 +10010,6 @@ Ad esempio, la conservazione viene impostata su 7 per un gruppo di risorse con S
   <block id="5cc2c9cf723f9c030ee0935b1337ded5" category="list-text"><block ref="5cc2c9cf723f9c030ee0935b1337ded5" category="inline-link-macro-rx"></block></block>
   <block id="a1d8dea10cdab017f6a1c2d770f6be65" category="list-text">SUSE Linux Enterprise Server (SLES) 15 SP7</block>
   <block id="c91e8c6763a921eb764580dc26d685d1" category="admonition">Se il server SnapCenter si trova nella stessa unità in cui è installato il repository SnapCenter, si consiglia di disporre di 15 GB.</block>
-  <block id="5547b25f8a3b9fbac53f2af4ca70e69a" category="list-text">ASP.NET Core Runtime 10.0.10 Hosting Bundle (o versioni successive)</block>
   <block id="f215a2665aa7af927ef956b65cff8d31" category="list-text">PowerShell 7.6.4 (o versioni successive)</block>
   <block id="b2ee912b91d69b435159c7c3f6df7f5f" category="cell">Numero</block>
   <block id="c5381dc540506dbb210e2d300554e4cd" category="cell">Firewall</block>
@@ -10272,4 +10260,28 @@ Ad esempio, la conservazione viene impostata su 7 per un gruppo di risorse con S
   <block id="c9fd4d77bd3a24e6cb696e04175300d4" category="list-text">Per aggiornare un plug-in, usa la versione di Java supportata dalla release di destinazione di SnapCenter. Per aggiornare solo un componente, usa la versione di Java supportata dalla release installata. SnapCenter 6.2.1 e versioni successive richiedono Java 17; SnapCenter 6.2 e versioni precedenti richiedono Java 11.</block>
   <block id="6e4038762f1e57c2f59337c54c7ec629" category="list-text">Utilizza il percorso di installazione del tuo sito se è diverso da<block ref="ad6569b575c0a3830082f4336038186a" prefix=" " category="inline-code"></block>.</block>
   <block id="cdb508c5003a271ccfca09ba1d27ea95" category="sidebar">Aggiorna gli host alla versione più recente di SnapCenter</block>
+  <block id="d5fda164bdd74f6422bd307aaf09a590" category="list-text">ASP.NET Core Runtime</block>
+  <block id="3d265b4e1eeef0ddf17881fa003b18cc" category="list-text">PowerShell</block>
+  <block id="5524407a6ed42e7fca75c6e044296db3" category="inline-xref">Versioni supportate per ASP.NET Core e PowerShell</block>
+  <block id="bd0e61db8a1759e4c4910bcbb6c3ffd1" category="paragraph">Per i dettagli, fai riferimento a <block ref="1b82811832923331cfe8cfc07ffcd8bc" category="inline-xref-macro-rx"></block>.</block>
+  <block id="b4244340f0935c1a99a9f6b1a5c587ed" category="cell">*Componente*</block>
+  <block id="fe27ea408a693211669696fca042a3c4" category="cell">*SnapCenter 6.2.3*</block>
+  <block id="d4f14f25a2c405a81b3456479f56a005" category="cell">*SnapCenter 6.2.2*</block>
+  <block id="7c531cd30451c6a958af5eebbfc25666" category="cell">*SnapCenter 6.2.1P1*</block>
+  <block id="8f3fec66ca081b2ca50f05e504f75772" category="cell">*SnapCenter 6.2*</block>
+  <block id="254f1f9e8a29d779f07d61bdbb3f1341" category="paragraph">ASP.NET Core</block>
+  <block id="4efc205dcb1de138f79fe6ab7c871314" category="paragraph">10.0.10 Hosting Bundle o versioni successive (solo 10.x)</block>
+  <block id="1129628f3d9fc6836905b15527beb2ef" category="paragraph">10.0.7 Hosting Bundle o versioni successive</block>
+  <block id="0955e9855c762fff21d3256c990b6a1f" category="paragraph">8.0.24 Hosting Bundle o versione successiva, inferiore a 9.0</block>
+  <block id="0f788687d96cef816fc62579513c0a5e" category="paragraph">8.0.12 Hosting Bundle o versioni successive, inferiori a 9.0</block>
+  <block id="cb4ba9828d3cc4d267f22d0340508ab6" category="summary">Esamina i requisiti per il ripristino di un database di SQL Server da un backup di SnapCenter Plug-in for Microsoft SQL Server, inclusi lo stato di SQL Server, i processi pianificati e i timeout.</block>
+  <block id="b59eb117a356ac95271af0a54c89eeed" category="paragraph">Per ripristinare correttamente un database di SQL Server da un backup del plug-in SnapCenter per Microsoft SQL Server, devi preparare l'istanza SQL Server di destinazione, disabilitare le operazioni in conflitto e verificare le autorizzazioni e l'accesso allo storage.</block>
+  <block id="f399917df2e2cb48816c70152d626377" category="paragraph">Il ripristino di un backup AG non riesce quando si verifica una delle seguenti condizioni:</block>
+  <block id="c0880dc62be7d831c6de872758ff75db" category="list-text">Se un utente RBAC installa il plug-in e un amministratore tenta di ripristinare un backup AG</block>
+  <block id="7aff1b5ff43c1a7e9676619b1fb8ea75" category="list-text">Se un amministratore installa il plug-in e un utente RBAC tenta di ripristinare un backup AG</block>
+  <block id="fa6c18691f3f627c3d40faf532d92dc8" category="list-text">Devi aver installato Microsoft hotfix KB2887595.</block>
+  <block id="3880471fde49c20355634ff5c0e60a11" category="list-text">Devi aver eseguito il backup dei gruppi di risorse o dei database.</block>
+  <block id="730c164da42e1071da059ab05bd787a9" category="list-text">L'operazione di ripristino potrebbe andare in timeout se la dimensione del database è in terabyte (TB).</block>
+  <block id="0d65e25d370b2623a9a608d32a4aef1d" category="paragraph">Devi aumentare il valore del parametro RESTTimeout del server SnapCenter a 20000000 ms eseguendo il seguente comando: Set-SmConfigSettings -Agent -configSettings @{"RESTTimeout" = "20000000"}. Puoi modificare il valore di timeout in base alle dimensioni del database, fino a un massimo di 86400000 ms.</block>
+  <block id="aa16059b6a0b035bda7d538530c0d923" category="paragraph">Per eseguire il ripristino mentre i database sono online, attiva l'opzione di ripristino online nella pagina Restore.</block>
 </blocks>

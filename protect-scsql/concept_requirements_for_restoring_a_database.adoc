@@ -2,7 +2,7 @@
 permalink: protect-scsql/concept_requirements_for_restoring_a_database.html 
 sidebar: sidebar 
 keywords: Requirements 
-summary: Prima di ripristinare un database SQL Server da un plug-in SnapCenter per il backup di Microsoft SQL Server, è necessario assicurarsi che siano soddisfatti diversi requisiti. 
+summary: Esamina i requisiti per il ripristino di un database di SQL Server da un backup di SnapCenter Plug-in for Microsoft SQL Server, inclusi lo stato di SQL Server, i processi pianificati e i timeout. 
 ---
 = Requisiti per il ripristino di un database SQL Server con SnapCenter
 :allow-uri-read: 
@@ -11,7 +11,7 @@ summary: Prima di ripristinare un database SQL Server da un plug-in SnapCenter p
 
 
 [role="lead"]
-Prima di ripristinare un database SQL Server da un plug-in SnapCenter per il backup di Microsoft SQL Server, è necessario assicurarsi che siano soddisfatti diversi requisiti.
+Per ripristinare correttamente un database di SQL Server da un backup del plug-in SnapCenter per Microsoft SQL Server, devi preparare l'istanza SQL Server di destinazione, disabilitare le operazioni in conflitto e verificare le autorizzazioni e l'accesso allo storage.
 
 * L'istanza di SQL Server di destinazione deve essere in linea e in esecuzione prima di poter ripristinare un database.
 +
@@ -21,28 +21,25 @@ Ciò vale sia per le operazioni di ripristino del database utente che per le ope
 * Se i database di sistema non funzionano, è necessario prima ricostruire i database di sistema utilizzando un'utilità SQL Server.
 * Se si sta installando il plug-in, assicurarsi di concedere le autorizzazioni per altri ruoli per ripristinare i backup del gruppo di disponibilità (AG).
 +
-Il ripristino di AG non riesce quando viene soddisfatta una delle seguenti condizioni:
+Il ripristino di un backup AG non riesce quando si verifica una delle seguenti condizioni:
 
 +
-** Se il plug-in viene installato dall'utente RBAC e un amministratore tenta di ripristinare un backup AG
-** Se il plug-in viene installato da un amministratore e un utente RBAC tenta di ripristinare un backup AG
+** Se un utente RBAC installa il plug-in e un amministratore tenta di ripristinare un backup AG
+** Se un amministratore installa il plug-in e un utente RBAC tenta di ripristinare un backup AG
 
 
 * Se si ripristinano i backup personalizzati della directory di log su un host alternativo, il server SnapCenter e l'host del plug-in devono avere la stessa versione di SnapCenter installata.
-* È necessario aver installato la correzione rapida Microsoft KB2887595. Il sito del supporto Microsoft contiene ulteriori informazioni su KB2887595.
-+
-https://support.microsoft.com/kb/2887595["Articolo di supporto Microsoft 2887595: Rollup degli aggiornamenti di Windows RT 8.1, Windows 8.1 e Windows Server 2012 R2: Novembre 2013"]
-
-* È necessario aver eseguito il backup dei gruppi di risorse o del database.
+* Devi aver installato Microsoft hotfix KB2887595.
+* Devi aver eseguito il backup dei gruppi di risorse o dei database.
 * Se si stanno replicando Snapshot in un mirror o un vault, l'amministratore della SnapCenter deve aver assegnato le Storage Virtual Machine (SVM) per entrambi i volumi di origine e di destinazione.
 +
 Per informazioni sulle modalità di assegnazione delle risorse agli utenti da parte degli amministratori, consultare le informazioni di installazione di SnapCenter.
 
 * Tutti i processi di backup e clonazione devono essere interrotti prima di ripristinare il database.
-* L'operazione di ripristino potrebbe andare in timeout se le dimensioni del database sono in terabyte (TB).
+* L'operazione di ripristino potrebbe andare in timeout se la dimensione del database è in terabyte (TB).
 +
-È necessario aumentare il valore del parametro RESTTimeout del server SnapCenter a 20000000 ms eseguendo il seguente comando: Set-SmConfigSettings -Agent -configSettings @{"RESTTimeout" = "20000000"}. In base alle dimensioni del database, è possibile modificare il valore di timeout e impostare un valore massimo di 86400000 ms.
+Devi aumentare il valore del parametro RESTTimeout del server SnapCenter a 20000000 ms eseguendo il seguente comando: Set-SmConfigSettings -Agent -configSettings @{"RESTTimeout" = "20000000"}. Puoi modificare il valore di timeout in base alle dimensioni del database, fino a un massimo di 86400000 ms.
 
 
 
-Se si desidera eseguire il ripristino mentre i database sono online, l'opzione di ripristino online deve essere attivata nella pagina Restore.
+Per eseguire il ripristino mentre i database sono online, attiva l'opzione di ripristino online nella pagina Restore.
